@@ -203,7 +203,7 @@ def new_guardians(net: Net, slot_h: int = SLOT_H, file: str = "guardians.json"):
     gs = [{"index": i, "master_sk": h(os.urandom(32)), "slots": [{"r": h(os.urandom(32)), "h": slot_h}]}
           for i in range(3)]
     net.save(file, gs)
-    print(f"created 3 guardians with {1 << slot_h}-leaf slots (secret keys in .devnet/{net.name}/{file})")
+    print(f"created 3 guardians with {1 << slot_h}-leaf slots (secret keys in {os.path.relpath(net.path(file), ROOT)})")
 
 
 class Guardian:
@@ -418,7 +418,7 @@ def vault_call(net: Net, calls, approvers=(0, 1), stateless=(), label="vault cal
     brief = {k: sim.get(k) for k in ("valid", "prefixShape", "violation", "canonicalMempoolViolation", "executionStatus",
                                      "gasUsed", "frames", "executionError", "failedFrameIndex", "haltReason", "revertData")}
     print("simulate:", json.dumps(brief))
-    if sim.get("executionStatus") not in (None, "success"):
+    if sim.get("executionStatus") != "success":
         raise RuntimeError(f"simulated execution failed: {brief}")
     print(f"submitting: to {net.cfg['sidecar']}")
     out = submit(net, tx)
